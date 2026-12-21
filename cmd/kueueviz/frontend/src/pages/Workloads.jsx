@@ -38,13 +38,9 @@ import "react-toastify/dist/ReactToastify.css";
 import useWebSocket from "../hooks/useWebSocket";
 import "../App.css";
 import ErrorMessage from "../components/ErrorMessage";
+import WorkloadListStatus from "../components/WorkloadListStatus";
 import ViewYamlButton from "../components/ViewYamlButton";
-import {
-  getPreemptionReason,
-  getWorkloadStatus,
-  hasTrueCondition,
-  podCount,
-} from "../utils/workloadStatus";
+import { getPreemptionReason, hasTrueCondition, podCount } from "../utils/workloadStatus";
 import { WorkloadConditionType } from "../types";
 
 const Workloads = () => {
@@ -188,7 +184,9 @@ const Workloads = () => {
                         {workload.spec.queueName}
                       </Link>
                     </TableCell>
-                    <TableCell>{getWorkloadStatus(workload)}</TableCell>
+                    <TableCell>
+                      <WorkloadListStatus workload={workload} />
+                    </TableCell>
                     <TableCell>
                       {hasTrueCondition(workload, WorkloadConditionType.Preempted) ? "Yes" : "No"}
                     </TableCell>
