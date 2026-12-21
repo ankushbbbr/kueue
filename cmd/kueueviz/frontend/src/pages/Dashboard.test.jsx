@@ -346,7 +346,15 @@ describe("Dashboard page", () => {
           workloads: [
             dashWorkload("ns-a", "wl", {
               status: {
-                conditions: [{ type: "Admitted", status: "False", reason: "NoReservation" }],
+                conditions: [
+                  { type: "Admitted", status: "False", reason: "NoReservation" },
+                  {
+                    type: "QuotaReserved",
+                    status: "False",
+                    reason: "WaitingForQuota",
+                    message: "Waiting for CPU quota.",
+                  },
+                ],
               },
             }),
           ],
@@ -354,6 +362,12 @@ describe("Dashboard page", () => {
       );
 
       expect(screen.getByText("Not admitted: NoReservation")).toBeInTheDocument();
+      const status = screen.getByRole("cell", { name: "Pending · WaitingForQuota" });
+      expect(within(status).getByRole("link", { name: "WaitingForQuota" })).toHaveAttribute(
+        "href",
+        "/workload/ns-a/wl"
+      );
+      expect(screen.queryByText("Waiting for CPU quota.")).not.toBeInTheDocument();
     });
 
     it("shows N/A for a workload without admission, priority and class", () => {
@@ -370,7 +384,7 @@ describe("Dashboard page", () => {
       expect(row.textContent).toContain("Not admitted: N/A");
     });
 
-    it("marks finished and unfinished workloads with different icons", () => {
+    it("shows the lifecycle status when there is no waiting reason", () => {
       renderDashboard(
         payload({
           workloads: [
@@ -381,15 +395,16 @@ describe("Dashboard page", () => {
           ],
         })
       );
-
-      const iconOf = (name) =>
-        screen
-          .getByRole("link", { name })
-          .closest("tr")
-          .querySelector(".status-column svg")
-          .getAttribute("data-testid");
-      expect(iconOf("done")).toBe("CheckCircleIcon");
-      expect(iconOf("todo")).toBe("AccessTimeIcon");
+      expect(
+        within(screen.getByRole("link", { name: "done" }).closest("tr")).getByRole("cell", {
+          name: "Finished",
+        })
+      ).toBeVisible();
+      expect(
+        within(screen.getByRole("link", { name: "todo" }).closest("tr")).getByRole("cell", {
+          name: "Pending",
+        })
+      ).toBeVisible();
     });
   });
 
