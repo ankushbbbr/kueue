@@ -42,7 +42,7 @@ import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import useWebSocket from "../hooks/useWebSocket";
 import { useAuth } from "../context/AuthContext";
 import "../App.css";
-import { AccessTime, CheckCircle } from "@mui/icons-material";
+import WorkloadListStatus from "../components/WorkloadListStatus";
 import ErrorMessage, { errorToString } from "../components/ErrorMessage";
 import UsageBar, { aggregateResourceForQueue, discoverResourceNames } from "../components/UsageBar";
 import { podCount } from "../utils/workloadStatus";
@@ -427,15 +427,6 @@ const DashboardView = () => {
                 const preemptedCondition = workload.status?.conditions?.find(
                   (cond) => cond.reason === "Preempted" && cond.status === "True"
                 );
-                // Determine Finished status
-                const finishedCondition = workload.status?.conditions?.find(
-                  (cond) => cond.type === WorkloadConditionType.Finished && cond.status === "True"
-                );
-                const statusIcon = finishedCondition ? (
-                  <CheckCircle style={{ color: "green" }} />
-                ) : (
-                  <AccessTime style={{ color: "orange" }} />
-                );
                 return (
                   <React.Fragment key={workloadKey(workload)}>
                     <TableRow>
@@ -453,7 +444,9 @@ const DashboardView = () => {
                         </Link>
                       </TableCell>
                       <TableCell className="pods-count-column">{workloadPodCount}</TableCell>
-                      <TableCell className="status-column">{statusIcon}</TableCell>
+                      <TableCell className="status-column">
+                        <WorkloadListStatus workload={workload} />
+                      </TableCell>
                       <TableCell className="queue-name-column">
                         <Link
                           to={`/local-queue/${workload.metadata.namespace}/${workload.spec.queueName}`}

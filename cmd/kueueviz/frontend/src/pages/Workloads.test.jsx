@@ -146,6 +146,46 @@ describe("Workloads", () => {
 
   it.each([
     [
+      "QuotaReserved",
+      [
+        { type: "QuotaReserved", status: "True", reason: "QuotaReserved" },
+        { type: "Admitted", status: "False", reason: "UnsatisfiedAdmissionChecks" },
+      ],
+      "UnsatisfiedAdmissionChecks",
+    ],
+    [
+      "Pending",
+      [
+        { type: "QuotaReserved", status: "False", reason: "WaitingForQuota" },
+        { type: "Evicted", status: "True", reason: "Preempted" },
+      ],
+      "WaitingForQuota",
+    ],
+    ["Pending", [{ type: "Admitted", status: "False", reason: "NoReservation" }], "NoReservation"],
+    ["Pending", [{ type: "QuotaReserved", status: "False", reason: "Pending" }], "Pending"],
+    ["Pending", [{ type: "PodsReady", status: "False", reason: "WaitForStart" }], null],
+    ["QuotaReserved", [{ type: "QuotaReserved", status: "True" }], null],
+    ["Admitted", [{ type: "Admitted", status: "True", reason: "Admitted" }], null],
+    ["Finished", [{ type: "Finished", status: "True", reason: "Succeeded" }], null],
+  ])("shows only the reported waiting reason for %s (%j)", (status, conditions, reason) => {
+    renderPage({
+      data: { workloads: { items: [wl("ns-2", "train", { status: { conditions } })] } },
+    });
+    const cell = screen.getByRole("cell", {
+      name: reason && reason !== status ? `${status} · ${reason}` : status,
+    });
+    if (reason) {
+      expect(within(cell).getByRole("link", { name: reason })).toHaveAttribute(
+        "href",
+        "/workload/ns-2/train"
+      );
+    } else {
+      expect(within(cell).queryByRole("link")).not.toBeInTheDocument();
+    }
+  });
+
+  it.each([
+    [
       "preempted",
       { type: "Preempted", status: "True", reason: "InClusterQueue" },
       "Yes",
